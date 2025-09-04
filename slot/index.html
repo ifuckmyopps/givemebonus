@@ -1,0 +1,189 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Casper Soft</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    body {
+      background: linear-gradient(to bottom, #191970 0%, #0b1220 100%);
+      color: #fff;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 360px;
+      background: #1a1a1a;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 0 20px rgba(0,255,0,0.1);
+      text-align: center;
+    }
+    h1 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .highlight {
+      color: #00ff66;
+    }
+    .beta-label {
+      opacity: 0.5;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    .prediction-box {
+      position: relative;
+      height: 180px;
+      border: 2px dashed #888;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #222;
+      margin-top: 12px;
+    }
+    .prediction-img {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: blur(1px) brightness(0.6);
+    }
+    .prediction-text {
+      position: relative;
+      font-size: 20px;
+      font-weight: bold;
+      color: yellow;
+      text-shadow: 1px 1px 2px #000;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: center;
+    }
+    .upload-hidden {
+      display: none;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      background: #ffcc00;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 14px;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #00cc55;
+    }
+    .loading {
+      color: #00ff66;
+      font-weight: bold;
+      margin-top: 15px;
+      margin-bottom: 5px;
+    }
+    .back-button {
+      background: transparent;
+      border: 2px solid #555;
+      color: #999;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><span class="highlight">BONUS</span> Radar</h1>
+    <div class="beta-label">@casper_soft_bot</div>
+
+    <input type="file" id="screenshotUpload" class="upload-hidden" accept="image/*">
+
+    <div class="prediction-box" id="predictionBox" onclick="triggerUpload()">
+      <img id="predictionImage" class="prediction-img" style="display: none;" />
+      <div class="prediction-text" id="predictionText">
+        <span style="color:#ccc">Нажмите, чтобы выбрать файл</span>
+      </div>
+    </div>
+
+    <div id="loadingText" class="loading" style="display: none">Анализируем слот...</div>
+
+    <button id="analyzeBtn" onclick="runFakeAnalysis()" style="display: none;">Анализ</button>
+    <button id="againBtn" onclick="resetForm()" style="display: none;">Ещё раз</button>
+    <button class="back-button" onclick="location.href='https://casperwinner.github.io/balloonsite/'">Назад</button>
+  </div>
+
+  <script>
+    const screenshotUpload = document.getElementById('screenshotUpload');
+    const predictionImage = document.getElementById('predictionImage');
+    const predictionText = document.getElementById('predictionText');
+    const predictionBox = document.getElementById('predictionBox');
+    const loadingText = document.getElementById('loadingText');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const againBtn = document.getElementById('againBtn');
+
+    function triggerUpload() {
+      screenshotUpload.click();
+    }
+
+    screenshotUpload.addEventListener('change', (event) => {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          predictionImage.src = e.target.result;
+          predictionImage.style.display = 'block';
+          predictionText.innerHTML = '<span style="color:#ccc">Нажмите "Анализ"</span>';
+          analyzeBtn.style.display = 'block';
+          againBtn.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function runFakeAnalysis() {
+      if (!screenshotUpload.files.length) {
+        alert('Пожалуйста, загрузите скриншот.');
+        return;
+      }
+
+      predictionText.innerHTML = '';
+      loadingText.style.display = 'block';
+      analyzeBtn.disabled = true;
+
+      setTimeout(() => {
+        const chance = Math.floor(Math.random() * (90 - 65 + 1)) + 65;
+        const spins = Math.floor(Math.random() * (85 - 40 + 1)) + 40;
+        predictionText.innerHTML = `<span>ШАНС ${chance}%</span><span>ЧЕРЕЗ ${spins} СПИНОВ</span>`;
+        loadingText.style.display = 'none';
+        analyzeBtn.disabled = false;
+        againBtn.style.display = 'block';
+        analyzeBtn.style.display = 'none';
+      }, 2500);
+    }
+
+    function resetForm() {
+      screenshotUpload.value = '';
+      predictionImage.src = '';
+      predictionImage.style.display = 'none';
+      predictionText.innerHTML = '<span style="color:#ccc">Нажмите, чтобы выбрать файл</span>';
+      loadingText.style.display = 'none';
+      analyzeBtn.style.display = 'none';
+      againBtn.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
